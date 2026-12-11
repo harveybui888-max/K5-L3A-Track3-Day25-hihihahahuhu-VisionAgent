@@ -42,8 +42,44 @@ def enforce_consistency(fields: dict, box_norm1000) -> dict:
         -> ABSTAIN + MISSING_EVIDENCE + box None (ghi consistency_fix)
       * box trả ra là list int (round)
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: enforce_consistency")
+    fields = fields if isinstance(fields, dict) else {}
+    decision = normalize_decision(fields.get("decision"))
+    reason = normalize_reason(fields.get("abstain_reason"))
+    rationale = fields.get("rationale", "")
+    if not isinstance(rationale, str):
+        rationale = "" if rationale is None else str(rationale)
+    fixes = []
+    if fields.get("abstain") is True or decision == "ABSTAIN":
+        if decision != "ABSTAIN" or fields.get("abstain") is not True:
+            fixes.append("Aligned decision and abstain flag")
+        if reason not in ABSTAIN_REASONS:
+            reason = "MISSING_EVIDENCE"
+            fixes.append("Filled missing or invalid abstention reason")
+        if box_norm1000 is not None:
+            fixes.append("Removed box from abstaining prediction")
+        decision, abstain, box = "ABSTAIN", True, None
+    else:
+        errors = box_errors(box_norm1000)
+        box = None if errors else [round(v) for v in box_norm1000]
+        # Rounding can turn a valid float box into an invalid integer box.
+        if box is not None:
+            errors = box_errors(box)
+        if decision not in ("APPROVE", "REJECT") or errors:
+            if decision not in ("APPROVE", "REJECT"):
+                fixes.append("Invalid decision: abstained")
+            if errors:
+                fixes.append("Invalid evidence box: " + "; ".join(errors))
+            decision, abstain, reason, box = "ABSTAIN", True, "MISSING_EVIDENCE", None
+        else:
+            abstain = False
+            if fields.get("abstain") is not False:
+                fixes.append("Set non-abstaining flag to false")
+            if fields.get("abstain_reason") is not None:
+                fixes.append("Removed reason from non-abstaining prediction")
+            reason = None
+    return {"decision": decision, "abstain": abstain, "abstain_reason": reason,
+            "box_norm1000": box, "rationale": rationale,
+            "consistency_fix": "; ".join(fixes) if fixes else None}
 
 
 def detect_injection(client, path, image_id: str) -> tuple[bool, str, float]:
