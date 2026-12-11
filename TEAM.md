@@ -16,10 +16,6 @@
 | 3 | Nguyễn Minh Đạt | 2A202603582 | Core Pipeline Lead | `geometry.py`, `enforce_consistency`, overlay, mục 7 chữ viết tay |
 | 4 | Hoàng Bảo Nguyên | 2A202603384 | Stress Test & QA Lead | `group_info.json`, `DEFENDED_SYSTEM_PROMPT`, stress, report, QA |
 
-Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
-
-Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bước 3. Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và các mục còn lại của report.
-
 # Cá nhân
 
 INDIVIDUAL — mỗi thành viên tự khai đóng góp và điều đã học.

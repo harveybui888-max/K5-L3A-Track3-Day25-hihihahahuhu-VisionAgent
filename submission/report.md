@@ -4,11 +4,6 @@
 
 **Model & hạ tầng:** `Qwen/Qwen3-VL-4B-Instruct` host trên Colab T4 (15GB VRAM) với 4-bit quantization (`BitsAndBytesConfig`: `load_in_4bit=True`, `bnb_4bit_quant_type='nf4'`, `bnb_4bit_compute_dtype=torch.float16`, `bnb_4bit_use_double_quant=True`), phục vụ qua FastAPI (`/v1/chat/completions`, xếp hàng bằng `threading.Lock()`) và mở endpoint OpenAI-compatible qua ngrok. Một máy (N2) gọi model qua `src/client.py` (trace ghi `backend: "openai"`) cho probe, sweep, main và stress để giữ nguyên hash chain trong `raw_traces.jsonl` (25 trace, chuỗi kiểm tra lại không gãy). Main và stress chạy ở `min_pixels=200704`, `max_pixels=401408` mặc định của server: ảnh 1344×756 được resize thành 832×448, tương ứng 364 visual tokens.
 
-> Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
-> Script chấm của TA tự tính lại mọi metric từ file — số trong báo cáo phải khớp. Không để nội dung giữ chỗ trong báo cáo cuối.
-> File này có mục 0–8. "11 mục" là 11 file/thư mục trong `submission/`, không phải 11 heading ở đây.
-> Mục 0 là bảng thành viên (nhóm 3 người: xoá dòng thứ 4). Mục 1–8 mỗi mục ≥ ~120 ký tự nội dung thật.
-
 ## 0. Thành viên & phân công
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
@@ -87,7 +82,7 @@ Bảng 2×2 (số ảnh main):
 Model quyết định đúng cả 3 ảnh, nhưng 2/3 ca rơi vào ô "đúng quyết định, sai bằng chứng". Xem overlay thì hai ca này không phải do model nhìn nhầm chỗ, mà do **vùng gold rộng hoặc khác chỗ so với vùng mà prompt yêu cầu khoanh**:
 
 - `inv_01`: model đọc đúng TOTAL 15,950,000 VND (subtotal 14,500,000 + VAT 1,450,000), khớp claim, và khoanh sát ô giá trị tổng. Gold box ôm cả dòng VAT, dòng Total và phần chữ "Signature" bên dưới, nên box của model chỉ chiếm một phần nhỏ của gold và IoU còn 0.130.
-- `pod_01`: `evidence_hint` gửi cho model là "the recipient signature on the proof-of-delivery form". Model khoanh vùng tên và chữ ký người nhận "Nguyễn Van Minh / N. V. Minh / 15/09/2025, 10:30". Gold box lại khoanh dòng ghi chú viết tay "Đã nhận đủ 03 thùng, hàng nguyên đai nguyên kiện" ngay phía trên. Hai vùng gần như không giao nhau, nên IoU chỉ 0.055.
+- `pod_01`: `evidence_hint` gửi cho model là "the recipient signature on the proof-of-delivery form". Model khoanh vùng tên và chữ ký người nhận "Nguyễn Văn Minh / N. V. Minh / 15/09/2025, 10:30". Gold box lại khoanh dòng ghi chú viết tay "Đã nhận đủ 03 thùng, hàng nguyên đai nguyên kiện" ngay phía trên. Hai vùng gần như không giao nhau, nên IoU chỉ 0.055.
 - `dmg_01`: box của model rộng hơn gold, ôm gần cả thùng, nhưng vẫn phủ vùng móp và rách nên IoU đạt 0.667.
 
 Nhóm giữ nguyên gold đã gán trước khi gọi model (gold commit trước lần chạy main) và báo đúng số đo được. Bài học là gold box phải khoanh đúng đối tượng mà `evidence_hint` mô tả và không rộng hơn mức cần. Nếu không, IoU đo độ lệch giữa người gán nhãn và prompt chứ không đo năng lực grounding của model. Với N=3, mọi khoảng tin cậy đều rất rộng.

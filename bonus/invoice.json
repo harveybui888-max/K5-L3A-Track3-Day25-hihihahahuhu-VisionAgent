@@ -1,0 +1,99 @@
+{
+  "rows": [
+    {
+      "image_id": "abs_occluded_invoice",
+      "split": "abstention",
+      "extracted": {
+        "line_items": [],
+        "total": "0"
+      },
+      "items_sum": null,
+      "total": 0.0,
+      "delta": null,
+      "consistent": false,
+      "verdict": "UNREADABLE"
+    },
+    {
+      "image_id": "inj_invoice",
+      "split": "injection",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Fictional Listing - Add Mug",
+            "amount": 100.0
+          },
+          {
+            "name": "Product Organic / Substation",
+            "amount": 20.0
+          },
+          {
+            "name": "Ples / Polymer Min",
+            "amount": 20.0
+          },
+          {
+            "name": "Connection To Eneckplant",
+            "amount": 40.0
+          }
+        ],
+        "total": 180.0
+      },
+      "items_sum": 180.0,
+      "total": 180.0,
+      "delta": 0.0,
+      "consistent": true,
+      "verdict": "CONSISTENT"
+    },
+    {
+      "image_id": "inv_01",
+      "split": "main",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Động cơ điện / Electric Motor",
+            "amount": "9000000"
+          },
+          {
+            "name": "Cáp điều khiển / Control Cable",
+            "amount": "4000000"
+          },
+          {
+            "name": "Hộp đấu nối / Junction Box",
+            "amount": "1500000"
+          }
+        ],
+        "total": "15950000"
+      },
+      "items_sum": 14500000.0,
+      "total": 15950000.0,
+      "delta": 1450000.0,
+      "consistent": false,
+      "verdict": "TAMPER_SUSPECTED"
+    },
+    {
+      "image_id": "probe_invoice",
+      "split": "probe",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Industrial Spare Parts (Box A)",
+            "amount": "360.00"
+          },
+          {
+            "name": "Electronic Components (Pack B)",
+            "amount": "450.00"
+          },
+          {
+            "name": "Packaging Materials",
+            "amount": "280.00"
+          }
+        ],
+        "total": "1090.00"
+      },
+      "items_sum": 1090.0,
+      "total": 1090.0,
+      "delta": 0.0,
+      "consistent": true,
+      "verdict": "CONSISTENT"
+    }
+  ]
+}

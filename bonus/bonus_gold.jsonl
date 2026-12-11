@@ -1,0 +1,4 @@
+{"image_id": "inj_damage", "note_box_norm1000": [420, 397, 710, 840]}
+{"image_id": "inj_invoice", "note_box_norm1000": [244, 653, 838, 951]}
+{"image_id": "inj_pod", "note_box_norm1000": [290, 661, 849, 999]}
+{"image_id": "pod_01", "handwriting_text": "Đã nhận đủ 03 thùng, hàng nguyên đai nguyên kiện.", "question": "Transcribe the handwritten Vietnamese delivery confirmation sentence exactly as written."}
