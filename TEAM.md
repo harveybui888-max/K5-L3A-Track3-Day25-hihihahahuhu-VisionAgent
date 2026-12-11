@@ -31,7 +31,8 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 - Vai trò: Data & Probe Lead
 - Phần đã làm (file / commit): `submission/images/`, `submission/gold.jsonl`, `src/lab25/geometry.py`, `src/lab25/probe.py`
 - Điều đã hiểu được: Quy ước box 0–1000, kiểm tra IoU/box, suy luận convention bằng dữ liệu probe thay vì đoán.
-- Khó khăn và cách xử lý: Chưa có endpoint model nên giữ converter chưa xác định cho đến khi N2 chạy probe và trả trace.
+- Khó khăn và cách xử lý: Đối chiếu gold với ảnh trước khi chạy model, xác nhận số tiền invoice và sửa sai sót
+  gold; giữ trace/probe thật làm căn cứ để chốt convention thay vì đoán.
 
 
 ## NguyenMinhDat-2A202603582
