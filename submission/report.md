@@ -26,6 +26,33 @@ Nhóm cung cấp 13 ảnh gốc theo đúng 5 split, không dùng `make_syntheti
 
 Đã hoàn thiện `convert_with`, `infer_convention` và converter với đủ 6 giả thuyết; trace thật của 3 ảnh probe có chuỗi hash hợp lệ. Kết quả chọn `norm1000` + `xyxy`, mean IoU 0.3255; `submission/converter.py` tái tạo đúng các box chuẩn và xử lý góc đảo/clip theo cùng quy tắc.
 
+Raw box model trả về so với gold (server resize ảnh 1344×756 thành 832×448 trước khi đưa vào model):
+
+| image_id | trace_id | raw_box | gold_box_norm1000 | IoU (norm1000 + xyxy) |
+|---|---|---|---|---:|
+| probe_damage | `f6bc15a7de7849e4` | [214, 77, 782, 957] | [402, 132, 804, 899] | 0.5641 |
+| probe_invoice | `51f7d342bc4244f3` | [600, 677, 770, 717] | [610, 602, 778, 721] | 0.3138 |
+| probe_pod | `96d9d923d1b54c61` | [232, 786, 477, 957] | [260, 648, 580, 827] | 0.0986 |
+
+Mean IoU của 6 giả thuyết scale × order:
+
+| scale | order | mean IoU |
+|---|---|---:|
+| **norm1000** | **xyxy** | **0.3255** |
+| norm1000 | yxyx | 0.2033 |
+| absolute_pixels | xyxy | 0.1676 |
+| absolute_pixels | yxyx | 0.0921 |
+| relative01 | xyxy | 0.0000 |
+| relative01 | yxyx | 0.0000 |
+
+Lý do chọn `norm1000` + `xyxy`:
+- Đây là giả thuyết có mean IoU cao nhất.
+- `relative01` bị loại vì raw box có giá trị tới 957, không thể nằm trong khoảng 0–1.
+- `absolute_pixels` bị loại vì toạ độ 957 vượt cả chiều rộng (832) lẫn chiều cao (448) của ảnh đã xử lý.
+- Giữa hai thứ tự trục, `xyxy` cho IoU cao hơn `yxyx` (0.3255 so với 0.2033). Với `probe_damage`, `xyxy` cho box phủ đúng vùng thùng hư hại (IoU 0.56).
+
+Mean IoU tuyệt đối thấp chủ yếu do `probe_pod`: model khoanh vùng chữ ký ở dưới, còn gold khoanh vùng ghi chú phía trên. Đây cũng là kiểu lệch đã gặp ở `pod_01` trong mục 4, nên không phải dấu hiệu chọn sai convention.
+
 ## 3. Token-Budget Sweep
 
 Đã chạy 4 mức `max_pixels` trên cùng ảnh `sweep_damage` và cùng prompt (`prompt_sha256`: `06db9ab2e31c91f6577ead52621b7d7905ec0d30f6f84d2af0b15ea89a8f23c8`) qua endpoint `Qwen/Qwen3-VL-4B-Instruct` thật; chuỗi hash trace hợp lệ. Kết quả: 100352 → 91 visual tokens, IoU 0.7544; 200704 → 180 tokens, IoU 0.7200; 401408 → 364 tokens, IoU 0.2102; 802816 → 777 tokens, IoU 0.0368. Sweet spot là **100352**, mức thấp nhất còn box sống (`IoU >= 0.5`); mức lớn hơn làm IoU giảm đáng kể nên không chọn theo số token hay độ trễ.
