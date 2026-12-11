@@ -54,3 +54,11 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
   Tôi đối chiếu box và overlay của `pod_01`, ghi nhận bất đồng để N1/N4 xác nhận,
   không tự sửa kết quả. Tôi cũng kiểm tra output trước/sau consistency guard để
   phân biệt model tự abstain với pipeline ép abstain, kết hợp test biên và kiểm tra trace.
+
+
+## DamTuanLinh-2A202603624
+
+- Vai trò: Infra & Sweep Lead (Người 2 — Colab, sweep, máy chạy model duy nhất và tích hợp).
+- Phần đã làm (file / commit): thiết lập môi trường `.venv`, host `Qwen/Qwen3-VL-4B-Instruct` 4-bit NF4 trên Google Colab GPU T4 + ngrok (`src/Colab_Host_Qwen3_VL_4B_T4.ipynb`); hoàn thiện `find_sweet_spot` trong `src/lab25/sweep.py` (`1db728a`); chạy probe vòng 1 (`cf7db82`, merge `aa6030c`); chạy `main`, `stress`, `overlays` và giữ chuỗi 25 trace liên tục trong `submission/raw_traces.jsonl` (`dc3578b`); bổ sung xác nhận hạ tầng/quantization và bảng telemetry mục 3 trong `submission/report.md`; kiểm tra tích hợp cuối (`check`, `report`, `pytest`).
+- Điều đã hiểu được: cách triển khai OpenAI-compatible VLM endpoint trên GPU T4 với quantization 4-bit NF4, đo ảnh hưởng của `max_pixels` / visual tokens tới IoU để chọn sweet spot (`100352`), và duy trì một chuỗi hash `raw_traces.jsonl` hợp lệ khi chỉ một máy gọi model.
+- Khó khăn và cách xử lý: lúc đầu gặp lỗi quyền push GitHub (HTTP 403) và chưa cấu hình git author local, đồng thời cần đồng bộ nhiều lượt merge từ các thành viên; đã xử lý bằng cách xác nhận quyền collaborator, cấu hình git identity cục bộ không chứa PII, luôn `pull --ff-only` trước mỗi lượt chạy và kiểm tra `check`, `ping`, `pytest` trước khi push.

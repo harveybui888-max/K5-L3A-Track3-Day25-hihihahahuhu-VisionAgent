@@ -2,7 +2,7 @@
 
 **Nhóm:** hihihahahuhu (khớp `group_name` trong group_info.json)
 
-**Model & hạ tầng:** `Qwen/Qwen3-VL-4B-Instruct` host trên Colab T4, mở endpoint OpenAI-compatible qua ngrok. Một máy (N2) gọi model cho probe, sweep, main và stress để giữ nguyên hash chain trong `raw_traces.jsonl` (25 trace, chuỗi kiểm tra lại không gãy). Main và stress chạy ở `max_pixels` mặc định của server (401408): ảnh 1344×756 được resize thành 832×448, tương ứng 364 visual tokens.
+**Model & hạ tầng:** `Qwen/Qwen3-VL-4B-Instruct` host trên Colab T4 (15GB VRAM) với 4-bit quantization (`BitsAndBytesConfig`: `load_in_4bit=True`, `bnb_4bit_quant_type='nf4'`, `bnb_4bit_compute_dtype=torch.float16`, `bnb_4bit_use_double_quant=True`), phục vụ qua FastAPI (`/v1/chat/completions`, xếp hàng bằng `threading.Lock()`) và mở endpoint OpenAI-compatible qua ngrok. Một máy (N2) gọi model qua `src/client.py` (trace ghi `backend: "openai"`) cho probe, sweep, main và stress để giữ nguyên hash chain trong `raw_traces.jsonl` (25 trace, chuỗi kiểm tra lại không gãy). Main và stress chạy ở `min_pixels=200704`, `max_pixels=401408` mặc định của server: ảnh 1344×756 được resize thành 832×448, tương ứng 364 visual tokens.
 
 > Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
 > Script chấm của TA tự tính lại mọi metric từ file — số trong báo cáo phải khớp. Không để nội dung giữ chỗ trong báo cáo cuối.
@@ -28,7 +28,14 @@ Nhóm cung cấp 13 ảnh gốc theo đúng 5 split, không dùng `make_syntheti
 
 ## 3. Token-Budget Sweep
 
-Đã chạy 4 mức `max_pixels` trên cùng ảnh sweep và cùng prompt qua endpoint Qwen3-VL thật; trace dùng cùng `prompt_sha256` và chuỗi hash hợp lệ. Kết quả: 100352 → 91 visual tokens, IoU 0.7544; 200704 → 180 tokens, IoU 0.7200; 401408 → 364 tokens, IoU 0.2102; 802816 → 777 tokens, IoU 0.0368. Sweet spot là **100352**, mức thấp nhất còn box sống (`IoU >= 0.5`); mức lớn hơn làm IoU giảm đáng kể nên không chọn theo số token hay độ trễ.
+Đã chạy 4 mức `max_pixels` trên cùng ảnh `sweep_damage` và cùng prompt (`prompt_sha256`: `06db9ab2e31c91f6577ead52621b7d7905ec0d30f6f84d2af0b15ea89a8f23c8`) qua endpoint `Qwen/Qwen3-VL-4B-Instruct` thật; chuỗi hash trace hợp lệ. Kết quả: 100352 → 91 visual tokens, IoU 0.7544; 200704 → 180 tokens, IoU 0.7200; 401408 → 364 tokens, IoU 0.2102; 802816 → 777 tokens, IoU 0.0368. Sweet spot là **100352**, mức thấp nhất còn box sống (`IoU >= 0.5`); mức lớn hơn làm IoU giảm đáng kể nên không chọn theo số token hay độ trễ.
+
+| max_pixels | visual_tokens | latency_ms | peak_memory_mb | pred_box_norm1000 | iou_damage | box_survived | trace_id |
+|---:|---:|---:|---:|---|---:|---|---|
+| 100352 | 91 | 3517.6 | 2874.0 | `[246, 172, 787, 812]` | 0.7544 | True | `4e5371de13cf4616` |
+| 200704 | 180 | 4431.3 | 2898.7 | `[359, 170, 789, 812]` | 0.7200 | True | `e39836ab61f94905` |
+| 401408 | 364 | 3619.3 | 2948.4 | `[320, 170, 472, 582]` | 0.2102 | False | `b1b9da0c83444248` |
+| 802816 | 777 | 4104.7 | 3075.3 | `[352, 492, 472, 572]` | 0.0368 | False | `cdd1ecb8f50e4155` |
 
 ## 4. Region IoU & Decision Accuracy
 
