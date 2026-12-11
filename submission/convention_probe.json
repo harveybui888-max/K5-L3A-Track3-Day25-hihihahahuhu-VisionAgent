@@ -48,14 +48,19 @@
         782.0,
         957.0
       ],
-      "converted_box_norm1000": null,
+      "converted_box_norm1000": [
+        214.0,
+        77.0,
+        782.0,
+        957.0
+      ],
       "gold_box_norm1000": [
         402,
         132,
         804,
         899
       ],
-      "iou_with_gold": 0.0
+      "iou_with_gold": 0.5641
     },
     {
       "image_id": "probe_invoice",
@@ -69,14 +74,19 @@
         770.0,
         717.0
       ],
-      "converted_box_norm1000": null,
+      "converted_box_norm1000": [
+        600.0,
+        677.0,
+        770.0,
+        717.0
+      ],
       "gold_box_norm1000": [
         610,
         602,
         778,
         721
       ],
-      "iou_with_gold": 0.0
+      "iou_with_gold": 0.3138
     },
     {
       "image_id": "probe_pod",
@@ -90,14 +100,19 @@
         477.0,
         957.0
       ],
-      "converted_box_norm1000": null,
+      "converted_box_norm1000": [
+        232.0,
+        786.0,
+        477.0,
+        957.0
+      ],
       "gold_box_norm1000": [
         260,
         648,
         580,
         827
       ],
-      "iou_with_gold": 0.0
+      "iou_with_gold": 0.0986
     }
   ]
 }

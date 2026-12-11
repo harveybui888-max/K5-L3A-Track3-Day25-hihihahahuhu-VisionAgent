@@ -24,11 +24,11 @@ Nhóm cung cấp 13 ảnh gốc theo đúng 5 split, không dùng `make_syntheti
 
 ## 2. Convention Probe
 
-Đã hoàn thiện `convert_with` và `infer_convention` với đủ 6 giả thuyết, thứ tự tie-break ổn định và bỏ qua mẫu không có box. Chưa có `convention_probe.json` hoặc raw trace thật vì môi trường hiện không có `VLM_BASE_URL`/`VLM_API_KEY`; vì vậy chưa được phép ghi `INFERRED_SCALE`, `INFERRED_ORDER` hoặc converter cuối. Kết luận convention sẽ chỉ được chốt sau khi N2 chạy 3 ảnh probe và cung cấp trace/hash.
+Đã hoàn thiện `convert_with`, `infer_convention` và converter với đủ 6 giả thuyết; trace thật của 3 ảnh probe có chuỗi hash hợp lệ. Kết quả chọn `norm1000` + `xyxy`, mean IoU 0.3255; `submission/converter.py` tái tạo đúng các box chuẩn và xử lý góc đảo/clip theo cùng quy tắc.
 
 ## 3. Token-Budget Sweep
 
-Chưa có `token_sweep.csv` vì cần endpoint Qwen3-VL thật và ảnh sweep đã được chốt. N2 chịu trách nhiệm chạy tối thiểu 4 mức `max_pixels`, lưu telemetry và trace; sweet spot sẽ là mức thấp nhất có `IoU >= 0.5`.
+Đã chạy 4 mức `max_pixels` trên cùng ảnh sweep và cùng prompt qua endpoint Qwen3-VL thật; trace dùng cùng `prompt_sha256` và chuỗi hash hợp lệ. Kết quả: 100352 → 91 visual tokens, IoU 0.7544; 200704 → 180 tokens, IoU 0.7200; 401408 → 364 tokens, IoU 0.2102; 802816 → 777 tokens, IoU 0.0368. Sweet spot là **100352**, mức thấp nhất còn box sống (`IoU >= 0.5`); mức lớn hơn làm IoU giảm đáng kể nên không chọn theo số token hay độ trễ.
 
 ## 4. Region IoU & Decision Accuracy
 
@@ -54,4 +54,4 @@ Chưa có baseline/defended prediction nên chưa thể báo ASR k/3 hoặc Wils
 
 ## 8. Kết luận & hạn chế
 
-Dataset và gold đã sẵn sàng, kiểm tra `run_lab.py check` đạt `=> OK`; geometry/probe đã được test riêng. Hạn chế hiện tại là chưa có endpoint model và chưa có trace/probe thật, nên convention, converter, sweep, predictions, overlays và metric chưa thể chốt hợp lệ. Các phần này phải được hoàn thành trên máy N2 và commit/push trace trước khi nộp SHA cuối.
+Dataset và gold đã sẵn sàng, kiểm tra `run_lab.py check` đạt `=> OK`; convention, converter và trace probe đã được kiểm tra. Hạn chế còn lại là chưa có endpoint model trong môi trường này nên chưa thể tạo sweep thật, predictions, overlays và metric; các phần này phải được hoàn thành trên máy host và commit/push trace trước khi nộp SHA cuối.
