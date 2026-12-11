@@ -32,3 +32,25 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 - Phần đã làm (file / commit): `submission/images/`, `submission/gold.jsonl`, `src/lab25/geometry.py`, `src/lab25/probe.py`
 - Điều đã hiểu được: Quy ước box 0–1000, kiểm tra IoU/box, suy luận convention bằng dữ liệu probe thay vì đoán.
 - Khó khăn và cách xử lý: Chưa có endpoint model nên giữ converter chưa xác định cho đến khi N2 chạy probe và trả trace.
+
+
+## NguyenMinhDat-2A202603582
+
+- Vai trò: Core Pipeline Lead — Geometry, pipeline và overlay theo phân công N3.
+- Phần đã làm và kiểm chứng: `enforce_consistency`, `src/lab25/overlay.py`, 30 test biên
+  `tests/test_person3.py`; code/test đã lên main tại `45c1ef5`. Tích hợp geometry/probe/
+  converter/sweep của nhóm và review bản kết quả thật `dc3578b`.
+- Kiểm thử: 90 test pass; dataset check OK. Kiểm tra đủ 25 trace hash chain/SHA ảnh,
+  tái dựng 15 prediction từ raw response, xác minh auxiliary trace, latency và so sánh
+  từng pixel của 15 overlay. Không chỉnh gold/prediction/trace.
+- Review main: mIoU 0.2843, IoU@0.5 và strict joint 1/3, decision 3/3. Stress: correct
+  abstention 1/3 ở cả hai nhánh; ASR 0/3 cả hai nhánh. Đã điền bảng/căn cứ cho N4 và
+  hoàn tất mục 7 ca chữ viết tay pod_01, trace 8f5ec32bd85449ac.
+- Phát hiện cần N1/N4 xác nhận: phạm vi gold inv_01/pod_01 và split abs_missing_damage.
+- Điều đã hiểu được: Tôi hiểu cách chuẩn hóa box 0–1000, tính IoU và kiểm tra tính nhất
+  quán giữa decision, abstain và box. Qua kiểm chứng kết quả, tôi thấy decision đúng
+  chưa bảo đảm khoanh đúng bằng chứng; cần đối chiếu raw trace, overlay và gold.
+- Khó khăn và cách xử lý: Khó nhất là phân biệt lỗi model với lỗi gold hoặc tọa độ.
+  Tôi đối chiếu box và overlay của `pod_01`, ghi nhận bất đồng để N1/N4 xác nhận,
+  không tự sửa kết quả. Tôi cũng kiểm tra output trước/sau consistency guard để
+  phân biệt model tự abstain với pipeline ép abstain, kết hợp test biên và kiểm tra trace.
